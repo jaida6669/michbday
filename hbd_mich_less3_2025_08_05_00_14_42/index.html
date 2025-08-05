@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Happy Birthday</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #000;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+    #btnContainer {
+      position: absolute;
+      top: 65%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: none;
+    }
+    button {
+      font-size: 20px;
+      padding: 10px 20px;
+      background-color: #ff69b4;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+    }
+    button:hover {
+      background-color: #ff85c1;
+    }
+  </style>
+</head>
+<body>
+  <div id="btnContainer">
+    <button onclick="switchCanvas()">Click Here</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+  <script>
+    let confettiArray = [];
+    let heartsArray = [];
+    let isSecondCanvas = false;
+
+    const messageText = `Dear Michelle,
+
+It is with the utmost pleasure and joy that I wish you a happy 23rd birthday! :)
+
+Meeting you has been one of the greatest blessings, and experiencing the world with you by my side has been an absolute blast. I am oh so grateful to have you in my life not just as my girlfriend, but also as the utter delight that you are outside of our relationship. Thank you for simply being you (sweet, gracious, lit, vibrant, brilliant, handy, baller, hot, etc).
+
+I can’t wait for what’s in store for your twenty third year on Earth!
+
+Happiest of birthdays to you cutie!
+
+Jaida <3`;
+
+    class Confetti {
+      constructor(_x, _y) {
+        this.x = _x;
+        this.y = _y;
+        this.speed = random(2, 5);
+        this.time = random(0, 100);
+        this.color = color(random(255), random(255), random(255));
+        this.amp = random(2, 30);
+        this.phase = random(0.5, 2);
+        this.size = random(width / 25, height / 50);
+        this.form = round(random(0, 1));
+      }
+      confettiDisplay() {
+        fill(this.color);
+        noStroke();
+        push();
+        translate(this.x, this.y);
+        translate(
+          this.amp * sin(this.time * this.phase),
+          this.speed * cos(2 * this.time * this.phase)
+        );
+        rotate(this.time);
+        rectMode(CENTER);
+        scale(cos(this.time / 4), sin(this.time / 4));
+        if (this.form === 0) {
+          rect(0, 0, this.size, this.size / 2);
+        } else {
+          ellipse(0, 0, this.size);
+        }
+        pop();
+
+        this.time += 0.1;
+        this.speed += 0.05;
+        this.y += this.speed;
+
+        if (this.y > height + 50) {
+          this.y = random(-100, -10);
+          this.x = random(width);
+          this.speed = random(2, 5);
+        }
+      }
+    }
+
+    class Heart {
+      constructor() {
+        this.x = random(width);
+        this.y = random(-200, -50);
+        this.size = random(20, 40);
+        this.speed = random(0.6, 1.2);
+        this.angle = random(TWO_PI);
+        this.color = color(255, 0, 100, random(150, 255));
+      }
+
+      display() {
+        push();
+        translate(this.x, this.y);
+        rotate(sin(frameCount * 0.05 + this.angle));
+        fill(this.color);
+        noStroke();
+        beginShape();
+        vertex(0, -this.size / 4);
+        bezierVertex(
+          this.size / 2, -this.size / 1.5,
+          this.size, 0,
+          0, this.size / 1.3
+        );
+        bezierVertex(
+          -this.size, 0,
+          -this.size / 2, -this.size / 1.5,
+          0, -this.size / 4
+        );
+        endShape(CLOSE);
+        pop();
+      }
+
+      fall() {
+        this.y += this.speed;
+        if (this.y > height + this.size) {
+          this.y = random(-200, -50);
+          this.x = random(width);
+        }
+      }
+    }
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      for (let i = 0; i < 150; i++) {
+        confettiArray.push(new Confetti(random(width), random(-height, 0)));
+      }
+      for (let i = 0; i < 100; i++) {
+        heartsArray.push(new Heart());
+      }
+      setTimeout(() => {
+        document.getElementById("btnContainer").style.display = "block";
+      }, 2000);
+    }
+
+    function draw() {
+      background(0);
+
+      if (!isSecondCanvas) {
+        for (let c of confettiArray) {
+          c.confettiDisplay();
+        }
+
+        textAlign(CENTER, CENTER);
+        textSize(60);
+        fill('#ff69b4');
+        textFont('Comic Sans MS');
+        text('Happy Birthday Mich!', width / 2, height / 2);
+      } else {
+        for (let h of heartsArray) {
+          h.display();
+          h.fall();
+        }
+
+        fill('#ff69b4');
+        textAlign(LEFT, TOP);
+        textSize(22);
+        textFont('Comic Sans MS');
+
+        const margin = width * 0.1;
+        const maxWidth = width * 0.8; // Adjusted for better text layout without image
+
+        text(messageText, margin, height * 0.1, maxWidth);
+      }
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+    }
+
+    function switchCanvas() {
+      isSecondCanvas = true;
+      document.getElementById("btnContainer").style.display = "none";
+    }
+  </script>
+</body>
+</html>
